@@ -2,11 +2,13 @@
 
 **Trust Infrastructure for African Commerce**
 
-One Escrow. Multiple Blockchains. Safe Transactions for Africa.
+*One Escrow. Multiple Blockchains. Safe Transactions for Africa.*
 
 StacksBit is open-source, non-custodial trust infrastructure designed to help African merchants and buyers transact safely using blockchain-based escrow, transparent settlement, risk assessment, and dispute resolution.
 
-> **v2 draft:** an improved escrow contract (fee isolation, merchant-set price, delivery deadline and refunds) is on the [`v2-draft` branch](https://github.com/rogersterkaa/stacksBit-flare/tree/v2-draft). It is not deployed and not audited.
+> **Status: pre-launch.** Testnet pilots only. Not audited. Not approved for real customer funds.
+
+> **v2 draft:** an improved escrow contract (fee isolation, merchant-set price, delivery deadline and refunds, stablecoin payments) is on the `v2-draft` branch. It is not deployed and not audited.
 
 ---
 
@@ -14,343 +16,277 @@ StacksBit is open-source, non-custodial trust infrastructure designed to help Af
 
 ```mermaid
 graph TD
-    A["African Merchant"] -->|"Worry: Will buyer pay?"| B["Bilateral Trust Problem"]
-    C["African Buyer"] -->|"Worry: Will I get goods?"| B
-    B -->|"Result: Transaction doesn't happen"| D["Millions of lost commerce"]
+    A["African Merchant"] -->|"Will the buyer pay?"| B["Bilateral Trust Problem"]
+    C["African Buyer"] -->|"Will I get what I paid for?"| B
+    B -->|"Result: transaction doesn't happen"| D["Lost commerce"]
 ```
 
-- **Merchants ask:** How do I know the buyer will actually pay after I send goods?
-- **Buyers ask:** How do I know I'll actually receive what I paid for?
+- Merchants ask: *How do I know the buyer will actually pay after I send goods?*
+- Buyers ask: *How do I know I'll actually receive what I paid for?*
 
 Without trust infrastructure, these transactions don't happen.
-
----
 
 ## The Solution
 
 ```mermaid
 graph LR
-    A["Buyer sends funds"] --> B["Smart Contract Escrow<br/>Funds locked until conditions met"]
+    A["Buyer pays"] --> B["Smart contract escrow<br/>Funds locked until conditions are met"]
     B --> C["Merchant delivers"]
     C --> D["Buyer confirms"]
     D --> E["Funds released automatically"]
-    
     style B fill:#4CAF50,stroke:#2E7D32,color:#fff
 ```
 
-StacksBit uses **blockchain escrow** to solve both risks simultaneously:
+StacksBit uses blockchain escrow to solve both risks at once:
 
 - Funds locked in auditable smart contracts
 - No company wallet touches merchant money
-- Both parties have recourse if dispute occurs
+- Both parties have recourse if a dispute occurs
 - Settlement is automatic and final
-- On-chain reputation prevents repeat bad actors
+- On-chain reputation discourages repeat bad actors
 
----
+## How a Payment Works (v1, deployed)
+
+```mermaid
+flowchart LR
+    A[Merchant registers] --> B[Merchant creates payment]
+    B --> C[Buyer pays BOT into escrow]
+    C --> D[Funds locked in contract]
+    D --> E{Outcome}
+    E -->|Buyer confirms delivery| F[Merchant paid, 2.5% fee kept]
+    E -->|Dispute raised| G[Owner resolves: refund or pay merchant]
+```
 
 ## Architecture: One Protocol, Multiple Blockchains
 
 ```mermaid
 graph TD
-    A["StacksBit Trust Protocol"] 
-    A -->|"Same Escrow Engine"| B["Merchant Registration<br/>Payment Lifecycle<br/>Dispute Resolution"]
-    
-    A -->|"Deployed on"| C["Stacks Testnet"]
-    A -->|"Deployed on"| D["BOT Chain Mainnet"]
+    A["StacksBit Trust Protocol"]
+    A -->|"Same escrow engine"| B["Merchant registration<br/>Payment lifecycle<br/>Dispute resolution"]
+    A -->|"Deployed on"| C["Stacks (testnet, redeployment needed)"]
+    A -->|"Deployed on"| D["BOT Chain mainnet"]
     A -->|"Deployed on"| E["Flare Coston2"]
-    
-    C -->|"USSD/SMS"| F["Nigeria Merchants<br/>Offline-first"]
-    D -->|"MetaMask"| G["African Merchants<br/>Continent-wide"]
-    E -->|"Research"| H["Testing & Validation"]
-    
+    C -->|"Planned: USSD and SMS"| F["Nigerian merchants<br/>offline-first"]
+    D -->|"MetaMask"| G["African merchants<br/>across the continent"]
+    E -->|"Research"| H["Testing and validation"]
     style A fill:#2196F3,stroke:#1565C0,color:#fff
-    style F fill:#FF9800,stroke:#E65100,color:#fff
     style G fill:#4CAF50,stroke:#2E7D32,color:#fff
+    style F fill:#FF9800,stroke:#E65100,color:#fff
 ```
 
-**Key Principle:** Same trust protocol. Different reach strategies.
+**Key principle:** same trust protocol, different reach strategies.
 
-- **Stacks Path:** Optimal for offline Nigerian merchants (USSD, SMS, no-internet confirmation)
-- **BOT Chain Path:** Scalable reach across Africa (MetaMask, developer APIs, EVM ecosystem)
-- **Flare Path:** Reference implementation and multi-chain research
-
----
+- **Stacks path:** suited to offline Nigerian merchants (USSD, SMS and agent confirmation are planned, not built)
+- **BOT Chain path:** reach across Africa through MetaMask, developer APIs and the EVM ecosystem
+- **Flare path:** reference implementation and multichain research
 
 ## Current Development Status
 
-### BOT Chain Mainnet: Escrow MVP (Phase 3)
+**BOT Chain mainnet: escrow MVP (Phase 3)**
 
 ```mermaid
 graph LR
-    A["Merchant<br/>Registration"] -->|"Create"| B["Payment"]
+    A["Merchant registration"] -->|"Create"| B["Payment"]
     B -->|"Fund"| C["Escrow"]
     C -->|"Deliver"| D["Confirmation"]
     D -->|"Settle"| E["Released"]
-    
-    C -->|"Refund Path"| F["Refund"]
-    C -->|"Dispute Path"| G["Resolution"]
-    
-    style A fill:#FFC107
-    style B fill:#FFC107
-    style C fill:#FF5722
-    style D fill:#FFC107
-    style E fill:#4CAF50
-    style F fill:#FF9800
-    style G fill:#FF9800
+    C -->|"Refund path"| F["Refund"]
+    C -->|"Dispute path"| G["Resolution"]
+    style C fill:#FF5722,color:#fff
+    style E fill:#4CAF50,color:#fff
 ```
 
-**Status:**
-- ✅ Smart contract deployed on mainnet
-- ✅ Full wallet integration working
-- ✅ End-to-end escrow flow tested
-- 🟡 Contract unit tests expanding
-- 🔴 **NOT approved for real customer funds**
-- ⏳ Security audit in progress (Arctek Audits)
-
----
+- ✅ Smart contract (v1) deployed and verified on BOT Chain mainnet
+- ✅ Wallet integration working (MetaMask)
+- ✅ End-to-end escrow flow tested on BOT Chain testnet with test tokens
+- ✅ 80 automated tests passing on the `v2-draft` branch
+- 🟡 Known issue in v1 (see below), fixed in v2
+- 🔴 Not approved for real customer funds
+- ⏳ No security audit completed yet
 
 ## Deployment Status
 
-| Environment | Chain ID | Status | Purpose |
-|---|---|---|---|
-| **BOT Chain Mainnet** | 677 | ✅ Deployed / 🔴 Audit Pending | Primary EVM deployment |
-| BOT Chain Testnet | 968 | ✅ Testing | Integration testing |
-| Flare Coston2 | 114 | ✅ Historical | Reference deployment |
-| Stacks Testnet | — | ✅ Reference | Original Clarity implementation |
+| Environment | Chain ID | Contract | Status | Purpose |
+|---|---|---|---|---|
+| BOT Chain mainnet | 677 | `0x7D4d65AA41dA0e321ad52e46E9120F07D55B5284` | ✅ Deployed and verified / 🔴 Not approved for real funds | Primary EVM deployment (v1) |
+| BOT Chain testnet | 968 | `0xd0D794E8ea1B7048a1E0F9afddB188a309EA6F66` | ✅ Testing (test tokens only) | Merchant pilots and integration testing |
+| Flare Coston2 | 114 | — | ✅ Historical | Reference deployment |
+| Stacks testnet | — | — | 🔁 Redeployment needed | Original Clarity implementation (removed by a testnet reset) |
 
-### ⚠️ Security Notice
+Explorers: [scan.botchain.ai](https://scan.botchain.ai) (mainnet) and [scan.bohr.life](https://scan.bohr.life) (testnet).
 
-**Deployment ≠ Production Ready**
+## ⚠️ Security Notice
 
-StacksBit is deployed on BOT Chain Mainnet but **NOT approved for real customer funds**. Pre-audit remediation is in progress. The contract will not accept intentional customer deposits until:
+**Deployment is not the same as production readiness.**
 
-1. Security review completed
-2. Audit findings remediated
-3. Retest passed
-4. Production approval granted
+StacksBit is deployed on BOT Chain mainnet but is **not approved for real customer funds**. The v1 contract has a known issue: the owner's `withdrawFees()` function sends the contract's entire balance, not only the platform fees, so escrowed buyer funds could be withdrawn by the owner. No real customer funds have been used with v1. v2 fixes this. Details are on page 9 of the pitch deck, `docs/StacksBit-Pitch-Deck.pdf`.
 
----
+The contract will not accept intentional customer deposits until:
+
+1. Security review is completed
+2. Audit findings are remediated
+3. Retest passes
+4. Production approval is granted
+
+To report a security issue, email rogersterkaa@gmail.com privately. Please do not open a public issue for a vulnerability.
 
 ## Development Roadmap
 
 ```mermaid
 timeline
     title StacksBit Development Phases
-    
     section Complete
-    Phase 1: Bitcoin/Stacks Foundation
-    Phase 2: Multichain/EVM Expansion
-    
+        Phase 1 : Bitcoin and Stacks foundation
+        Phase 2 : Multichain and EVM expansion
     section Current
-    Phase 3: BOT Chain Escrow MVP
-        : Complete lifecycle testing
-        : Stabilize mainnet contract
-        : Expand unit tests
-    
+        Phase 3 : BOT Chain escrow MVP
+                : Complete lifecycle testing
+                : Stabilise mainnet contract
+                : Expand unit tests
     section Planned
-    Phase 4: Trust & Risk Layer
-        : Merchant reputation
-        : Risk assessment
-        : Fraud detection
-    Phase 5: Security & Audit
-        : Pre-audit remediation
-        : Formal security review
-        : Remediation & retest
-    Phase 6: Merchant Pilot
-        : Controlled real transactions
-        : Nigeria merchant testing
-        : Feedback & iteration
-    Phase 7: Multichain Expansion
-        : Additional EVM networks
-        : Cross-chain infrastructure
-    Phase 8: Developer Infrastructure
-        : REST API
-        : JavaScript SDK
-        : Webhooks & integrations
+        Phase 4 : Trust and risk layer
+                : Merchant reputation
+                : Risk assessment
+                : Fraud detection
+        Phase 5 : Security and audit
+                : Pre-audit remediation
+                : Formal security review
+                : Remediation and retest
+        Phase 6 : Merchant pilot
+                : Controlled real transactions
+                : Nigerian merchant testing
+                : Feedback and iteration
+        Phase 7 : Multichain expansion
+                : Additional EVM networks
+                : Cross-chain infrastructure
+        Phase 8 : Developer infrastructure
+                : REST API
+                : JavaScript SDK
+                : Webhooks and integrations
 ```
-
----
 
 ## Stacks Implementation: Nigeria-First Path
 
 ```mermaid
 graph TD
     A["StacksBit on Stacks"]
-    
-    A -->|"Features"| B1["USSD Confirmation<br/>*384*paymentID#"]
-    A -->|"Features"| B2["SMS Confirmation"]
-    A -->|"Features"| B3["Agent Confirmation"]
-    A -->|"Features"| B4["No Smartphone<br/>Required"]
-    
-    A -->|"Reach"| C["Nigerian Merchants<br/>Especially offline/rural"]
-    
-    A -->|"Settlement"| D1["Bitcoin"]
-    A -->|"Settlement"| D2["Naira via Paystack"]
-    
-    A -->|"Status"| E["✅ Ready for<br/>Merchant Pilot"]
-    
+    A -->|"Planned"| B1["USSD confirmation"]
+    A -->|"Planned"| B2["SMS confirmation"]
+    A -->|"Planned"| B3["Agent confirmation"]
+    A -->|"Planned"| B4["No smartphone required"]
+    A -->|"Reach"| C["Nigerian merchants,<br/>especially offline and rural"]
+    A -->|"Planned settlement"| D1["Bitcoin"]
+    A -->|"Planned settlement"| D2["Naira"]
+    A -->|"Status"| E["Testnet contracts need redeployment"]
     style A fill:#FF9800,stroke:#E65100,color:#fff
-    style E fill:#4CAF50,stroke:#2E7D32,color:#fff
+    style E fill:#FFC107,stroke:#F57F17,color:#000
 ```
 
-**Target:** Nigerian merchants with intermittent internet, need offline confirmation.
-
----
+**Target:** Nigerian merchants with intermittent internet who need offline confirmation.
 
 ## BOT Chain Implementation: Africa-Scale Path
 
 ```mermaid
 graph TD
     A["StacksBit on BOT Chain"]
-    
-    A -->|"Features"| B1["MetaMask<br/>One-click connection"]
-    A -->|"Features"| B2["Mobile-First<br/>Smartphone-optimized"]
-    A -->|"Features"| B3["EVM Compatible<br/>Familiar tooling"]
-    A -->|"Features"| B4["Fast Settlement<br/>Practical for commerce"]
-    
-    A -->|"Reach"| C["African Merchants<br/>Across the continent"]
-    
-    A -->|"Ecosystem"| D1["Gas Rebates"]
-    A -->|"Ecosystem"| D2["Grant Program"]
-    A -->|"Ecosystem"| D3["Infrastructure Support"]
-    
-    A -->|"Status"| E["🟡 Audit Pending<br/>Not Yet Production"]
-    
+    A -->|"Available"| B1["MetaMask connection"]
+    A -->|"Available"| B2["Mobile browser access"]
+    A -->|"Available"| B3["EVM compatible"]
+    A -->|"Planned"| B4["Fast settlement for everyday commerce"]
+    A -->|"Reach"| C["African merchants<br/>across the continent"]
+    A -->|"Ecosystem"| D1["Gas rebates (application pending)"]
+    A -->|"Ecosystem"| D2["Grant program (application pending)"]
+    A -->|"Status"| E["Audit pending, not yet production"]
     style A fill:#4CAF50,stroke:#2E7D32,color:#fff
     style E fill:#FFC107,stroke:#F57F17,color:#000
 ```
 
 **Target:** African merchants with internet access across the continent.
 
----
-
 ## Why Multichain?
 
 ```mermaid
 graph LR
-    A["One Trust Protocol"] 
-    
-    A -->|"Stacks: Offline-first"| B["Nigeria merchants<br/>intermittent internet"]
-    
-    A -->|"BOT Chain: Scalable"| C["Africa-wide merchants<br/>internet-connected"]
-    
-    A -->|"Flare: Research"| D["Proof of concept<br/>testing"]
-    
+    A["One trust protocol"]
+    A -->|"Stacks: offline-first"| B["Nigerian merchants<br/>intermittent internet"]
+    A -->|"BOT Chain: scalable"| C["Africa-wide merchants<br/>internet-connected"]
+    A -->|"Flare: research"| D["Proof-of-concept<br/>testing"]
     style A fill:#2196F3,stroke:#1565C0,color:#fff
 ```
 
-We deploy strategically to **maximize reach across different African markets at different blockchain adoption scales**—not for "multichain" as marketing.
-
----
-
-## Deployments
-
-**BOT Chain Mainnet:**
-- Chain ID: 677
-- Contract: `0x7D4d65AA41dA0e321ad52e46E9120F07D55B5284`
-- Explorer: https://scan.botchain.ai/address/0x7D4d65AA41dA0e321ad52e46E9120F07D55B5284
-- Status: Deployed, audit pending
-
-**BOT Chain Testnet:**
-- Chain ID: 968
-- Faucet: https://faucet.botchain.ai
-- Status: Integration testing
-
-**Stacks Testnet:**
-- Status: Ready for merchant pilot
-
----
+We deploy strategically to reach different African markets at different blockchain adoption levels. We are not deploying to a list of chains for its own sake.
 
 ## Repository Structure
 
+```
 stacksbit-flare/
 ├── contracts/
-│ └── StacksBitEscrow.sol
-├── scripts/
-│ ├── deploy.ts
-│ ├── test-bot-testnet.ts
-│ └── test-bot-mainnet.ts
+│   ├── StacksBitEscrow.sol           # v1, deployed on BOT Chain (on main)
+│   ├── StacksBitEscrowV2.sol         # v2 draft (on v2-draft branch)
+│   └── mocks/TestTokens.sol          # test-only tokens (v2-draft)
+├── docs/
+│   ├── StacksBit-Pitch-Deck.pdf
+│   └── PILOT_EVIDENCE.md
+├── test/
+│   ├── StacksBitEscrowV2.test.ts     # v2-draft
+│   └── StacksBitEscrowV2Tokens.test.ts  # v2-draft
 ├── hardhat.config.ts
-├── PRE_AUDIT_REMEDIATION.md
 └── README.md
-
-
----
+```
 
 ## Development
 
 ### Prerequisites
-```bash
-Node.js 18+
-npm or yarn
-Hardhat
-```
+- Node.js 18 or newer
+- npm
+- Hardhat
 
-### Install
+### Install and compile
 ```bash
 git clone https://github.com/rogersterkaa/stacksbit-flare.git
 cd stacksbit-flare
+git checkout v2-draft
 npm install
-```
-
-### Compile
-```bash
 npx hardhat compile
-```
-
-### Deploy to BOT Chain
-```bash
-npx hardhat run scripts/deploy.ts --network botMainnet
-npx hardhat verify --network botMainnet 0x7D4d65AA41dA0e321ad52e46E9120F07D55B5284
 ```
 
 ### Test
 ```bash
 npx hardhat test
-npx hardhat run scripts/test-bot-mainnet.ts --network botMainnet
 ```
 
----
+Expected result on `v2-draft`: **80 passing**.
 
 ## Frontend
 
-**React Frontend:** https://github.com/rogersterkaa/stacksbit-react  
-**Live Demo:** https://stacksbit-react.vercel.app
+- **Live demo (testnet):** https://stacksbit-react.vercel.app. On mobile, open it in MetaMask's built-in browser.
+- **Source:** https://github.com/rogersterkaa/stacksbit-react
 
-Supports:
-- Stacks wallet integration (Leather, Xverse)
+The frontend supports:
 - EVM wallet integration (MetaMask)
 - BOT Chain interaction
 - Buyer and merchant workflows
+- Stacks wallet integration (Leather, Xverse), for the earlier Stacks version
 
----
+## Security and Audit
 
-## Security & Audit
+- **Audit status:** no audit has been completed.
+- **Auditor:** none engaged yet. An audit of v2 is planned once the design is final.
+- **Current work:** pre-audit remediation, with v2 as the fix for the known v1 issue.
+- **Formal audit:** timing depends on funding.
 
-**Auditor:** Arctek Audits (https://arctekaudits.com)  
-**Current Status:** Pre-audit remediation in progress  
-**Formal Audit:** TBD (funding dependent)
-
-See `PRE_AUDIT_REMEDIATION.md` for detailed security roadmap.
-
-**Principle:** Security is a prerequisite for real customer funds.
-
----
+Principle: **security is a prerequisite for real customer funds.**
 
 ## Support This Project
 
-If you believe in trust infrastructure for African commerce, sponsor development:
+If you believe in trust infrastructure for African commerce, you can sponsor development: [Sponsor on GitHub](https://github.com/sponsors/rogersterkaa)
 
-[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub-blue?style=for-the-badge)](https://github.com/sponsors/rogersterkaa)
-
-Your sponsorship helps:
+Sponsorship helps with:
 - ✅ Security audits
 - ✅ Escrow infrastructure
 - ✅ Risk assessment
 - ✅ Merchant onboarding
 - ✅ Full-time development
-
----
 
 ## Related Repositories
 
@@ -359,17 +295,14 @@ Your sponsorship helps:
 - **Original (Stacks):** https://github.com/rogersterkaa/StacksBit
 - **Stacks MCP:** https://github.com/rogersterkaa/stacks-mcp-server
 
----
-
 ## Developer
 
-**Rogers Terkaa**  
-Blockchain developer building trust infrastructure for African commerce.
+**Rogers Terkaa** (Terkaa Tarkighir), Jos, Nigeria. Blockchain developer building trust infrastructure for African commerce.
 
-**Email:** rogersterkaa@gmail.com  
-**GitHub:** https://github.com/rogersterkaa
+Email: rogersterkaa@gmail.com · GitHub: https://github.com/rogersterkaa
 
 ---
 
-**Last Updated:** September 11, 2026  
-**Mission:** Safe commerce for Africa. One escrow. Multiple blockchains.
+*Mission: safe commerce for Africa. One escrow. Multiple blockchains.*
+
+*Last updated: December 2026*
